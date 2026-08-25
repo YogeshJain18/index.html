@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse - Advanced Team Formation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #08070d;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #7000FF;
+            --secondary: #00F0FF;
+            --text-main: #FFFFFF;
+            --text-muted: #8A8A93;
+            --success: #00FF66;
+            --warning: #FFB000;
+            --danger: #FF3366;
+            --gold: #FFD700;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; overflow-x: hidden; position: relative; }
+
+        .cursor-glow {
+            position: fixed;
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(112, 0, 255, 0.18) 0%, rgba(0, 240, 255, 0.08) 40%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            transition: transform 0.08s ease-out;
+        }
+
+        .app-container { max-width: 1400px; margin: 0 auto; padding: 2rem; position: relative; z-index: 1; }
+
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: var(--glass-bg); backdrop-filter: blur(14px); border: 1px solid var(--glass-border); border-radius: 20px; margin-bottom: 2.5rem; }
+        .logo { font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; gap: 10px; color: white; }
+        .logo-icon { color: var(--secondary); font-size: 1.6rem; }
+
+        header.hero { text-align: center; margin-bottom: 2.5rem; }
+        h1 { font-size: 3.8rem; font-weight: 800; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -1px; }
+        .highlight { position: relative; display: inline-block; }
+        .highlight::after { content: ''; position: absolute; bottom: 4px; left: 0; width: 100%; height: 8px; background: linear-gradient(90deg, var(--primary), var(--secondary)); opacity: 0.7; z-index: -1; border-radius: 4px; }
+        p.subtitle { color: var(--text-muted); font-size: 1.15rem; max-width: 680px; margin: 0 auto; line-height: 1.6; }
+
+        /* STEP 1 ENHANCED STYLES */
+        #step-1 { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50vh; text-align: center; animation: fadeIn 0.5s; }
+        .onboarding-box { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 2.8rem; border-radius: 24px; width: 100%; max-width: 760px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative; }
+        
+        .badge-pill-header { display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.25); color: var(--secondary); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.82rem; font-weight: 700; margin-bottom: 1.2rem; }
+        .live-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 8px var(--success); animation: pulse 1.5s infinite; }
+        
+        .template-container { margin-top: 1.2rem; text-align: left; }
+        .template-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; margin-bottom: 0.6rem; }
+        .template-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .template-chip { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); color: #d0d0d8; padding: 0.45rem 0.85rem; border-radius: 12px; font-size: 0.82rem; cursor: pointer; transition: all 0.25s ease; font-weight: 500; }
+        .template-chip:hover { background: rgba(112, 0, 255, 0.2); border-color: var(--primary); color: white; transform: translateY(-2px); }
+
+        textarea { width: 100%; height: 130px; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.2rem; color: white; font-size: 1rem; margin: 1.2rem 0 0.8rem 0; resize: none; outline: none; transition: border-color 0.3s; }
+        textarea:focus { border-color: var(--secondary); box-shadow: 0 0 15px rgba(0, 240, 255, 0.15); }
+
+        .live-detector { background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.12); border-radius: 14px; padding: 0.8rem 1rem; text-align: left; margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 6px; }
+        .detected-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; align-items: center; }
+        .detected-pill { background: rgba(0, 255, 102, 0.12); border: 1px solid rgba(0, 255, 102, 0.3); color: var(--success); font-size: 0.76rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 10px; animation: fadeIn 0.3s; }
+
+        .project-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; margin-bottom: 1.5rem; }
+        .meta-item label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 0.4rem; }
+        .custom-select-sm { width: 100%; padding: 0.7rem 0.9rem; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); border-radius: 12px; color: white; font-size: 0.88rem; outline: none; cursor: pointer; }
+        .custom-select-sm:focus { border-color: var(--secondary); }
+
+        .btn-large { background: white; color: black; padding: 1rem 2.2rem; font-size: 1.05rem; font-weight: 700; border-radius: 14px; border: none; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px; }
+        .btn-large:hover { background: var(--secondary); box-shadow: 0 0 25px rgba(0, 240, 255, 0.4); transform: translateY(-2px); }
+
+        /* STEP 2 DASHBOARD STYLES */
+        #step-2 { display: none; animation: fadeIn 0.8s; }
+        .dashboard { display: grid; grid-template-columns: 320px 1fr; gap: 2rem; }
+
+        .sidebar { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 1.8rem; height: fit-content; }
+        .sidebar h3 { font-size: 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+        .filter-label { display: block; color: var(--text-muted); margin-bottom: 0.6rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; }
+        .filter-group { margin-bottom: 1.5rem; }
+        .custom-select { width: 100%; padding: 0.85rem; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); border-radius: 12px; color: white; outline: none; font-size: 0.95rem; cursor: pointer; transition: border-color 0.3s; }
+        .custom-select:focus { border-color: var(--secondary); }
+        
+        .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.5rem; }
+        .tag { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); padding: 0.45rem 0.9rem; border-radius: 20px; font-size: 0.82rem; cursor: pointer; transition: all 0.25s ease; color: #d0d0d8; user-select: none; }
+        .tag:hover, .tag.active { background: rgba(0, 240, 255, 0.12); border-color: var(--secondary); color: var(--secondary); }
+
+        .score-box { text-align: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+        .score-circle { width: 95px; height: 95px; border-radius: 50%; border: 4px solid var(--secondary); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; margin: 0 auto 0.8rem; box-shadow: 0 0 20px rgba(0, 240, 255, 0.2); transition: all 0.4s ease; }
+
+        .team-metrics { margin-top: 1.2rem; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .metric-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+        .metric-bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
+        .metric-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 3px; transition: width 0.4s ease; }
+
+        .gap-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.03); margin-bottom: 6px; border-radius: 8px; }
+        .gap-item.covered { color: var(--success); border-left: 3px solid var(--success); }
+        .gap-item.missing { color: var(--warning); border-left: 3px solid var(--warning); }
+
+        .current-team { display: flex; flex-direction: column; gap: 8px; margin-top: 0.8rem; }
+        .team-chip { display: flex; align-items: center; justify-content: space-between; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.2); padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; }
+        .team-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+        .remove-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.1rem; }
+
+        .feed-header { margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-end; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+
+        .card { background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 1.6rem; position: relative; transition: all 0.3s ease; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-6px); border-color: rgba(0, 240, 255, 0.3); box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
+        .card.paid-member { border-color: rgba(255, 215, 0, 0.25); background: rgba(255, 215, 0, 0.02); }
+
+        .match-badge { position: absolute; top: 1.4rem; right: 1.4rem; background: rgba(0, 240, 255, 0.1); color: var(--secondary); padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700; border: 1px solid rgba(0, 240, 255, 0.3); }
+        .paid-badge { position: absolute; top: 1.4rem; right: 9.8rem; background: rgba(255, 215, 0, 0.15); color: var(--gold); padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; border: 1px solid rgba(255, 215, 0, 0.4); }
+
+        .gap-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 255, 102, 0.1); color: var(--success); border: 1px solid rgba(0, 255, 102, 0.3); padding: 0.35rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.8rem; width: fit-content; }
+
+        .card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+        .avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--glass-border); }
+        .user-info h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 2px; }
+        .user-info p { color: var(--text-muted); font-size: 0.85rem; }
+
+        .card-quote { font-size: 0.88rem; color: #d0d0d8; line-height: 1.45; margin-bottom: 1rem; min-height: 42px; }
+
+        .skills-needed { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+        .skill-pill { font-size: 0.78rem; padding: 0.35rem 0.75rem; border-radius: 12px; background: rgba(255,255,255,0.06); color: #ccc; }
+        .skill-pill.match { background: rgba(0, 255, 102, 0.15); color: var(--success); border: 1px solid rgba(0, 255, 102, 0.3); }
+
+        .why-recommended { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 0.75rem 0.9rem; margin-bottom: 1.2rem; }
+        .why-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: var(--secondary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
+        .why-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .why-list li { color: #d0d0d8; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; }
+        .why-list li .check-icon { color: var(--success); font-size: 0.75rem; }
+
+        .card-footer { display: flex; align-items: center; gap: 0.6rem; margin-top: auto; }
+        .btn-social { background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); color: white; padding: 0.75rem 0.85rem; border-radius: 12px; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: all 0.3s; }
+        .btn-social:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: var(--secondary); }
+
+        .btn-action { flex: 1; padding: 0.75rem; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: all 0.3s; background: white; color: black; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .btn-action:hover:not(:disabled) { background: var(--secondary); box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
+        .btn-action:disabled { background: rgba(255, 255, 255, 0.1); color: var(--text-muted); cursor: not-allowed; border: 1px solid var(--glass-border); }
+
+        /* STEP 3 LAUNCHPAD & WAR ROOM STYLES */
+        #step-3 { display: none; flex-direction: column; gap: 2rem; animation: fadeIn 0.8s; }
+        
+        .war-room-header { display: flex; justify-content: space-between; align-items: center; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 1.8rem 2rem; border-radius: 24px; flex-wrap: wrap; gap: 1rem; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media(max-width: 992px) { .grid-2col { grid-template-columns: 1fr; } }
+
+        .step3-card { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 1.8rem; display: flex; flex-direction: column; position: relative; }
+        .step3-card h3 { font-size: 1.3rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px; font-weight: 700; color: white; }
+
+        .btn-secondary-outline { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; padding: 0.6rem 1.2rem; border-radius: 12px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-secondary-outline:hover { border-color: var(--secondary); color: var(--secondary); background: rgba(0,240,255,0.08); }
+
+        .timeline { display: flex; flex-direction: column; gap: 1.2rem; position: relative; margin-top: 0.5rem; }
+        .timeline-item { display: flex; gap: 1rem; position: relative; padding-left: 1.8rem; border-left: 2px dashed rgba(0, 240, 255, 0.3); }
+        .timeline-item::before { content: ''; position: absolute; left: -7px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--secondary); box-shadow: 0 0 10px var(--secondary); }
+        .timeline-content h5 { font-size: 0.98rem; color: white; margin-bottom: 4px; }
+        .timeline-content p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.4; }
+        .timeline-assignee { margin-top: 6px; font-size: 0.78rem; color: var(--secondary); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 240, 255, 0.08); padding: 3px 8px; border-radius: 8px; }
+
+        .equity-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+        .equity-table th { text-align: left; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); padding: 0.8rem 0.5rem; border-bottom: 1px solid var(--glass-border); }
+        .equity-table td { padding: 0.85rem 0.5rem; font-size: 0.88rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+
+        .stress-alert { background: rgba(255, 176, 0, 0.08); border: 1px solid rgba(255, 176, 0, 0.25); border-radius: 14px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 12px; align-items: flex-start; }
+        .stress-alert.good { background: rgba(0, 255, 102, 0.08); border-color: rgba(0, 255, 102, 0.25); }
+        .stress-alert.danger { background: rgba(255, 51, 102, 0.08); border-color: rgba(255, 51, 102, 0.25); }
+
+        .pitch-preview { background: linear-gradient(135deg, rgba(112, 0, 255, 0.15), rgba(0, 240, 255, 0.05)); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1.5rem; margin-top: 0.5rem; text-align: center; }
+        .pitch-team-grid { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin: 1.2rem 0; }
+        .pitch-member { text-align: center; width: 90px; }
+        .pitch-member img { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--secondary); object-fit: cover; }
+        .pitch-member span { display: block; font-size: 0.75rem; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+        .link-card { background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 14px; padding: 0.9rem; text-align: center; color: white; text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .link-card:hover { border-color: var(--secondary); transform: translateY(-3px); color: var(--secondary); }
+        .icebreaker-box { background: rgba(112, 0, 255, 0.08); border: 1px solid rgba(112, 0, 255, 0.25); border-radius: 14px; padding: 1rem; margin-top: 0.8rem; font-size: 0.88rem; line-height: 1.5; color: #e0d8ff; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-glow" id="glow"></div>
+
+    <div class="app-container">
+        <nav>
+            <div class="logo">
+                <i class="fa-solid fa-link logo-icon"></i> Synapse
+            </div>
+            <div id="project-nav-status" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500; display: none;">
+                Active Project Matcher
+            </div>
+        </nav>
+
+        <header class="hero">
+            <h1>Find your <span class="highlight">missing piece.</span></h1>
+            <p class="subtitle">Stop relying on who you know. Start building teams based on complementary skills, true availability, and project requirements.</p>
+        </header>
+
+        <!-- STEP 1: Interactive Onboarding -->
+        <main id="step-1">
+            <div class="onboarding-box">
+                <div class="badge-pill-header">
+                    <span class="live-dot"></span> 15 Verified Candidates Ready for Matching
+                </div>
+
+                <h2 style="font-size: 1.65rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--secondary);"></i> Describe your Project Goal</h2>
+                <p style="color: var(--text-muted); margin-top: 6px; font-size: 0.92rem;">
+                    Type your project vision below or click a quick starter template to auto-extract technical requirements.
+                </p>
+
+                <div class="template-container">
+                    <span class="template-label"><i class="fa-solid fa-bolt" style="color: var(--gold);"></i> Quick Starter Ideas:</span>
+                    <div class="template-chips">
+                        <button type="button" class="template-chip" onclick="loadTemplate('crypto')">⚡ Web3 AI Crypto Auditor</button>
+                        <button type="button" class="template-chip" onclick="loadTemplate('health')">🏥 AI Telehealth & Mobile App</button>
+                        <button type="button" class="template-chip" onclick="loadTemplate('saas')">🤖 SaaS AI Copilot & Cloud API</button>
+                    </div>
+                </div>
+
+                <textarea id="projectDesc" oninput="detectLiveSkills()" placeholder="e.g., 'Looking for a Senior AI ML engineer, smart contract Web3 dev, and UI designer to build an automated crypto audit tool.'"></textarea>
+
+                <div class="live-detector">
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:1px;">
+                        <i class="fa-solid fa-microchip" style="color: var(--secondary);"></i> Real-Time Skill Parser Output:
+                    </span>
+                    <div class="detected-tags" id="detectedTags">
+                        <span style="font-size:0.78rem; color:rgba(255,255,255,0.4); font-style:italic;">Start typing above to auto-detect skills...</span>
+                    </div>
+                </div>
+
+                <div class="project-meta-grid">
+                    <div class="meta-item">
+                        <label><i class="fa-solid fa-bullseye" style="color:var(--secondary);"></i> Project Scope</label>
+                        <select id="projectGoalType" class="custom-select-sm">
+                            <option value="hackathon">48-Hour Hackathon Sprint</option>
+                            <option value="startup">Early-Stage Startup MVP</option>
+                            <option value="opensource">Open Source Collaboration</option>
+                            <option value="gig">Paid Freelance / Consulting Gig</option>
+                        </select>
+                    </div>
+                    <div class="meta-item">
+                        <label><i class="fa-solid fa-users" style="color:var(--secondary);"></i> Desired Team Size</label>
+                        <select id="targetTeamSize" class="custom-select-sm">
+                            <option value="3">3 Members (Compact)</option>
+                            <option value="4" selected>4 Members (Standard Hackathon)</option>
+                            <option value="5">5 Members (Full Squad)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-large" onclick="analyzeProject()" id="analyzeBtn" style="width: 100%; justify-content: center;">
+                    <i class="fa-solid fa-paper-plane"></i> Extract Skills & Match Members
+                </button>
+            </div>
+        </main>
+
+        <!-- STEP 2: Main Application Dashboard -->
+        <main id="step-2" class="dashboard">
+            <aside class="sidebar">
+                <div class="score-box">
+                    <span class="filter-label">Team Compatibility Score</span>
+                    <div class="score-circle" id="teamScoreDisplay">0%</div>
+
+                    <div class="team-metrics" id="teamMetricsBreakdown">
+                        <div class="metric-row">
+                            <span>Skill Coverage</span>
+                            <span id="metricSkill">0%</span>
+                        </div>
+                        <div class="metric-bar"><div id="barSkill" class="metric-fill" style="width: 0%"></div></div>
+                        
+                        <div class="metric-row">
+                            <span>Availability</span>
+                            <span id="metricAvail">90%</span>
+                        </div>
+                        <div class="metric-bar"><div id="barAvail" class="metric-fill" style="width: 90%"></div></div>
+
+                        <div class="metric-row">
+                            <span>Project Interest</span>
+                            <span id="metricInterest">94%</span>
+                        </div>
+                        <div class="metric-bar"><div id="barInterest" class="metric-fill" style="width: 94%"></div></div>
+
+                        <div class="metric-row">
+                            <span>Experience Balance</span>
+                            <span id="metricExp">85%</span>
+                        </div>
+                        <div class="metric-bar"><div id="barExp" class="metric-fill" style="width: 85%"></div></div>
+
+                        <div class="metric-row">
+                            <span>Team Diversity</span>
+                            <span id="metricDiv">92%</span>
+                        </div>
+                        <div class="metric-bar"><div id="barDiv" class="metric-fill" style="width: 92%"></div></div>
+                    </div>
+                </div>
+
+                <h3><i class="fa-solid fa-sliders" style="color: var(--secondary);"></i> Smart Filters</h3>
+
+                <div class="filter-group">
+                    <label class="filter-label">MEMBER TYPE</label>
+                    <select class="custom-select" id="typeFilter" onchange="filterCandidates()">
+                        <option value="ALL">All Candidates (Free & Paid)</option>
+                        <option value="Free">Free Teammates / Equity</option>
+                        <option value="Paid Expert">Paid Experts & Consultants</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">I AM LOOKING FOR</label>
+                    <select class="custom-select" id="roleFilter" onchange="filterCandidates()">
+                        <option value="ALL">All Roles</option>
+                        <option value="UI/UX Designer">UI/UX Designer</option>
+                        <option value="Frontend Engineer">Frontend Engineer</option>
+                        <option value="Backend Engineer">Backend Engineer</option>
+                        <option value="AI / ML Specialist">AI / ML Specialist</option>
+                        <option value="Blockchain Developer">Blockchain Developer</option>
+                        <option value="DevOps & Cloud Architect">DevOps Architect</option>
+                        <option value="Security Researcher">Security Researcher</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">EXPERIENCE LEVEL</label>
+                    <select class="custom-select" id="expFilter" onchange="filterCandidates()">
+                        <option value="ALL">All Experience Levels</option>
+                        <option value="Junior">Junior (0-1 yrs)</option>
+                        <option value="Intermediate">Intermediate (1-3 yrs)</option>
+                        <option value="Senior">Senior (3-5+ yrs)</option>
+                        <option value="Industry Expert">Industry Expert (7+ yrs)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">REQUIRED SKILLS (CLICK TO TOGGLE)</label>
+                    <div class="tag-cloud" id="skillTagsContainer"></div>
+                </div>
+
+                <div style="margin-top: 1.8rem;">
+                    <span class="filter-label">PROJECT SKILL GAPS</span>
+                    <div id="gapList" style="margin-top: 0.5rem;"></div>
+                </div>
+
+                <div style="margin-top: 1.8rem;">
+                    <span class="filter-label" id="teamCapacityLabel">SELECTED TEAM MEMBERS (1/4)</span>
+                    <div class="current-team" id="currentTeamList"></div>
+                    <button class="btn-large" style="width: 100%; margin-top: 1.2rem; font-size: 0.95rem; justify-content: center;" onclick="goToStep3()">
+                        <i class="fa-solid fa-rocket"></i> Proceed to Launchpad
+                    </button>
+                </div>
+            </aside>
+
+            <section class="feed">
+                <div class="feed-header">
+                    <div>
+                        <h2><i class="fa-solid fa-users" style="color: var(--secondary);"></i> Recommended Members (15 Available)</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Ranked dynamically based on skill gap coverage, experience, and compatibility algorithms.</p>
+                    </div>
+                </div>
+                <div class="grid" id="candidatesGrid"></div>
+            </section>
+        </main>
+
+        <!-- STEP 3: PAGE 3 - SYNAPSE TEAM LAUNCHPAD & WAR ROOM -->
+        <main id="step-3">
+            <div class="war-room-header">
+                <div>
+                    <h2><i class="fa-solid fa-shield-halved" style="color: var(--secondary);"></i> Synapse Team Launchpad</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;" id="launchpadSub">Your assembled team is ready for action. Review project stress tests, timelines, equity, and slide previews.</p>
+                </div>
+                <button class="btn-secondary-outline" onclick="backToStep2()">
+                    <i class="fa-solid fa-arrow-left"></i> Modify Team Members
+                </button>
+            </div>
+
+            <div class="grid-2col">
+                <div class="step3-card">
+                    <h3><i class="fa-solid fa-network-wired" style="color: var(--secondary);"></i> 1. Interactive War Room Hub</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Instant collaboration links auto-provisioned for your active project stack.</p>
+
+                    <div class="quick-links">
+                        <a href="https://github.com" target="_blank" class="link-card">
+                            <i class="fa-brands fa-github" style="font-size: 1.4rem; color: var(--secondary);"></i>
+                            GitHub Repo
+                        </a>
+                        <a href="https://figma.com" target="_blank" class="link-card">
+                            <i class="fa-brands fa-figma" style="font-size: 1.4rem; color: #FF7262;"></i>
+                            Figma Canvas
+                        </a>
+                        <a href="https://discord.com" target="_blank" class="link-card">
+                            <i class="fa-brands fa-discord" style="font-size: 1.4rem; color: #5865F2;"></i>
+                            Discord Room
+                        </a>
+                    </div>
+
+                    <span class="filter-label">AI ICEBREAKER ENGINE</span>
+                    <div class="icebreaker-box" id="icebreakerContent">
+                        Generating team icebreakers...
+                    </div>
+                </div>
+
+                <div class="step3-card">
+                    <h3><i class="fa-solid fa-triangle-exclamation" style="color: var(--warning);"></i> 2. Synapse Stress Test</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Automated bottleneck simulation based on coverage and role redundancies.</p>
+                    
+                    <div id="stressTestList"></div>
+
+                    <div style="margin-top: 0.5rem;">
+                        <div class="metric-row" style="margin-bottom: 4px;">
+                            <span>Timezone & Workflow Alignment</span>
+                            <span style="color: var(--success);" id="timezoneScore">94%</span>
+                        </div>
+                        <div class="metric-bar" style="margin-bottom: 10px;"><div class="metric-fill" style="width: 94%;"></div></div>
+
+                        <div class="metric-row" style="margin-bottom: 4px;">
+                            <span>Tool Stack Alignment</span>
+                            <span style="color: var(--secondary);" id="toolScore">88%</span>
+                        </div>
+                        <div class="metric-bar"><div class="metric-fill" style="width: 88%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="step3-card">
+                    <h3><i class="fa-solid fa-list-check" style="color: var(--success);"></i> 3. AI Project Roadmap</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Auto-generated execution milestones tailored to your team's skill set.</p>
+                    
+                    <div class="timeline" id="roadmapTimeline"></div>
+                </div>
+
+                <div class="step3-card">
+                    <h3><i class="fa-solid fa-calculator" style="color: var(--gold);"></i> 4. Equity & Compensation Splitter</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.8rem;">Transparent contribution weightings, equity distribution, and cost estimates.</p>
+
+                    <table class="equity-table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Role</th>
+                                <th>Type</th>
+                                <th>Split / Fee</th>
+                            </tr>
+                        </thead>
+                        <tbody id="equityTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="step3-card" style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3><i class="fa-solid fa-file-powerpoint" style="color: var(--secondary);"></i> 5. Pitch Deck "Team Slide" Generator</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Exportable visual asset formatted for hackathon submissions and investor decks.</p>
+                    </div>
+                    <button class="btn-secondary-outline" onclick="exportTeamSlide()">
+                        <i class="fa-solid fa-download"></i> Copy Pitch Summary
+                    </button>
+                </div>
+
+                <div class="pitch-preview">
+                    <span style="font-weight: 800; letter-spacing: 1.5px; font-size: 0.8rem; color: var(--secondary); text-transform: uppercase;" id="pitchProjectTitle">PROJECT TEAM COMPOSITION</span>
+                    <h4 style="font-size: 1.4rem; margin-top: 4px; color: white;" id="pitchProjectHeader">Automated Crypto Audit & AI Platform</h4>
+                    
+                    <div class="pitch-team-grid" id="pitchTeamGrid"></div>
+
+                    <p style="font-size: 0.82rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;" id="pitchSummaryText">
+                        A high-velocity team combining UI design precision, smart contract security, scalable backends, and AI model fine-tuning.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const candidatePool = [
+            { id: 'c1', name: "Sarah Jenkins", role: "UI/UX Designer", experienceLevel: "Intermediate", type: "Free", rate: null, quote: "Passionate about creating accessible, pixel-perfect user interfaces and sleek pitch decks.", skills: ["Figma", "UI/UX", "Prototyping"], domainInterest: "healthcare", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c2', name: "David Chen", role: "Frontend Engineer", experienceLevel: "Senior", type: "Free", rate: null, quote: "Frontend wizard looking for a backend engineer and designer to build a Web3 project this weekend.", skills: ["React", "Tailwind", "Three.js"], domainInterest: "Web3", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c3', name: "Dr. Marcus Vance", role: "AI / ML Specialist", experienceLevel: "Industry Expert", type: "Paid Expert", rate: "$95/hr", quote: "Ex-FAANG AI Researcher. Specializing in fine-tuning LLMs, PyTorch models, and real-time inference.", skills: ["Python", "TensorFlow", "PyTorch", "AI/ML"], domainInterest: "AI", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c4', name: "Elena Rostova", role: "Backend Engineer", experienceLevel: "Intermediate", type: "Free", rate: null, quote: "Scalable Microservices architect. I build ultra-fast GraphQL APIs & Redis database backends.", skills: ["Node.js", "Python", "GraphQL", "Backend"], domainInterest: "cloud", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c5', name: "Aarav Sharma", role: "Data Scientist", experienceLevel: "Junior", type: "Free", rate: null, quote: "Data analyst with strong statistical modeling skills ready to tackle complex hackathon datasets.", skills: ["Python", "Data Analysis", "SQL"], domainInterest: "AI", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c6', name: "Carlos Mendez", role: "DevOps & Cloud Architect", experienceLevel: "Industry Expert", type: "Paid Expert", rate: "$80/hr", quote: "Kubernetes & AWS specialist. I set up automated zero-downtime CI/CD pipelines in hours.", skills: ["AWS", "Kubernetes", "Docker", "DevOps"], domainInterest: "infrastructure", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c7', name: "Alex Rivera", role: "Blockchain Developer", experienceLevel: "Senior", type: "Paid Expert", rate: "$110/hr", quote: "Smart Contract security auditor and Solidity dev. Built protocols processing $50M+ volume.", skills: ["Solidity", "Web3", "Ethereum", "Rust"], domainInterest: "crypto", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c8', name: "Priya Patel", role: "Frontend Engineer", experienceLevel: "Intermediate", type: "Free", rate: null, quote: "React & Next.js specialist focused on web performance, animations, and high lighthouse scores.", skills: ["React", "Next.js", "Tailwind"], domainInterest: "frontend", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c9', name: "Lucas Vance", role: "Security Researcher", experienceLevel: "Senior", type: "Paid Expert", rate: "$90/hr", quote: "Penetration tester & ethical hacker. I safeguard hackathon MVPs against vulnerability exploits.", skills: ["Cybersecurity", "PenTesting", "Python"], domainInterest: "cybersecurity", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c10', name: "Hannah Kim", role: "UI/UX Designer", experienceLevel: "Junior", type: "Free", rate: null, quote: "UI designer keen to convert rough whiteboard ideas into clean interactive Figma mockups.", skills: ["Figma", "UI/UX", "Illustration"], domainInterest: "design", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c11', name: "Viktor Novak", role: "Backend Engineer", experienceLevel: "Industry Expert", type: "Paid Expert", rate: "$85/hr", quote: "High-concurrency Rust and Golang engineer for ultra-low latency backend architectures.", skills: ["Rust", "Go", "Backend", "Kafka"], domainInterest: "fintech", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c12', name: "Samantha Reed", role: "Blockchain Developer", experienceLevel: "Intermediate", type: "Free", rate: null, quote: "Web3 frontend & dApp integration developer using Ethers.js and Wagmi stack.", skills: ["Web3", "Solidity", "React"], domainInterest: "Web3", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c13', name: "Kevin Zhang", role: "AI / ML Specialist", experienceLevel: "Senior", type: "Free", rate: null, quote: "Computer vision enthusiast working with OpenCV, YOLO models, and autonomous data pipelines.", skills: ["Python", "AI/ML", "PyTorch"], domainInterest: "AI", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c14', name: "Emily Watson", role: "DevOps & Cloud Architect", experienceLevel: "Senior", type: "Free", rate: null, quote: "Cloud engineer proficient in GCP, Terraform infrastructure automation, and Docker containerization.", skills: ["AWS", "Docker", "DevOps"], domainInterest: "cloud", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80" },
+            { id: 'c15', name: "Tariq Mansoor", role: "Security Researcher", experienceLevel: "Intermediate", type: "Free", rate: null, quote: "Focused on API auth security, JWT vulnerability scanning, and secure code reviews.", skills: ["Cybersecurity", "Node.js", "Python"], domainInterest: "cybersecurity", githubUrl: "https://github.com", linkedInUrl: "https://linkedin.com", image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80" }
+        ];
+
+        let allAvailableSkills = ["Figma", "UI/UX", "React", "Tailwind", "Node.js", "Python", "AI/ML", "PyTorch", "AWS", "Docker", "DevOps", "Solidity", "Web3", "Cybersecurity", "Rust"];
+        let projectRequirements = ["React", "Figma", "Node.js", "Python", "AWS"];
+        let projectDomainText = "Tech Project";
+        
+        // Dynamic Target Team Size (Default: 4)
+        let maxTeamSize = 4;
+
+        let currentTeam = [
+            { id: 'u1', name: "You (Host)", role: "Project Creator", skills: ["React"], type: "Free", image: "https://ui-avatars.com/api/?name=You&background=7000FF&color=fff" }
+        ];
+
+        // Background Cursor Glow Effect
+        const glow = document.getElementById('glow');
+        document.addEventListener('mousemove', (e) => {
+            requestAnimationFrame(() => {
+                glow.style.left = e.clientX + 'px';
+                glow.style.top = e.clientY + 'px';
+            });
+        });
+
+        function loadTemplate(type) {
+            const descEl = document.getElementById('projectDesc');
+            if (type === 'crypto') {
+                descEl.value = "Building an automated crypto smart contract security auditor powered by AI LLMs, Web3 integrations, Solidity contracts, and a clean Figma dashboard.";
+            } else if (type === 'health') {
+                descEl.value = "Designing a patient telehealth mobile app with real-time AI diagnostic assistance, secure Node.js backend, PyTorch diagnostic models, and AWS cloud hosting.";
+            } else if (type === 'saas') {
+                descEl.value = "Creating a SaaS developer copilot with React Next.js frontend, Python microservices API, Docker containerization, and cybersecurity vulnerability scanners.";
+            }
+            detectLiveSkills();
+        }
+
+        function detectLiveSkills() {
+            const text = document.getElementById('projectDesc').value.toLowerCase();
+            const tagsContainer = document.getElementById('detectedTags');
+            
+            const matchedSkills = allAvailableSkills.filter(skill => {
+                const s = skill.toLowerCase();
+                if (s === 'ai/ml') return text.includes('ai') || text.includes('ml') || text.includes('model');
+                if (s === 'ui/ux') return text.includes('ui') || text.includes('ux') || text.includes('design');
+                return text.includes(s);
+            });
+
+            if (matchedSkills.length === 0) {
+                tagsContainer.innerHTML = `<span style="font-size:0.78rem; color:rgba(255,255,255,0.4); font-style:italic;">Start typing above to auto-detect skills...</span>`;
+            } else {
+                tagsContainer.innerHTML = matchedSkills.map(s => `<span class="detected-pill"><i class="fa-solid fa-check"></i> ${s}</span>`).join('');
+            }
+        }
+
+        function renderSkillTags() {
+            const container = document.getElementById('skillTagsContainer');
+            container.innerHTML = allAvailableSkills.map(skill => {
+                const isActive = projectRequirements.includes(skill);
+                return `<span class="tag ${isActive ? 'active' : ''}" data-skill="${skill}" onclick="toggleSkillTag(this, '${skill}')">${skill}</span>`;
+            }).join('');
+        }
+
+        function toggleSkillTag(el, skill) {
+            el.classList.toggle('active');
+            if (projectRequirements.includes(skill)) {
+                projectRequirements = projectRequirements.filter(s => s !== skill);
+            } else {
+                projectRequirements.push(skill);
+            }
+            filterCandidates();
+        }
+
+        function analyzeProject() {
+            const btn = document.getElementById('analyzeBtn');
+            const input = document.getElementById('projectDesc').value.toLowerCase();
+
+            if (input.trim().length < 5) {
+                alert("Please describe your project idea or pick a starter template!");
+                return;
+            }
+
+            // Read chosen max team size from Page 1 dropdown
+            maxTeamSize = parseInt(document.getElementById('targetTeamSize').value) || 4;
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Parsing Requirements & Matching...';
+            
+            if (input.includes('health') || input.includes('med')) projectDomainText = "healthcare";
+            else if (input.includes('crypto') || input.includes('web3') || input.includes('nft')) projectDomainText = "Web3 & Crypto";
+            else if (input.includes('ai') || input.includes('ml') || input.includes('bot')) projectDomainText = "AI Solutions";
+            else if (input.includes('fintech') || input.includes('finance') || input.includes('audit')) projectDomainText = "Fintech & Audit";
+            else projectDomainText = "innovative tech";
+
+            projectRequirements = [];
+            if (input.includes('ai') || input.includes('ml') || input.includes('model') || input.includes('pytorch')) { projectRequirements.push('AI/ML', 'Python'); }
+            if (input.includes('web3') || input.includes('crypto') || input.includes('smart contract') || input.includes('solidity')) { projectRequirements.push('Web3', 'Solidity'); }
+            if (input.includes('design') || input.includes('ui') || input.includes('ux') || input.includes('figma')) { projectRequirements.push('Figma', 'UI/UX'); }
+            if (input.includes('react') || input.includes('frontend') || input.includes('web') || input.includes('next.js')) { projectRequirements.push('React', 'Tailwind'); }
+            if (input.includes('backend') || input.includes('server') || input.includes('node')) { projectRequirements.push('Node.js'); }
+            if (input.includes('cloud') || input.includes('devops') || input.includes('aws') || input.includes('docker')) { projectRequirements.push('AWS', 'DevOps'); }
+            if (input.includes('security') || input.includes('cybersecurity')) { projectRequirements.push('Cybersecurity'); }
+
+            if (projectRequirements.length === 0) {
+                projectRequirements = ["React", "Figma", "Node.js", "Python"];
+            }
+
+            setTimeout(() => {
+                document.getElementById('step-1').style.display = 'none';
+                document.getElementById('step-2').style.display = 'grid';
+                document.getElementById('project-nav-status').style.display = 'block';
+                renderSkillTags();
+                filterCandidates();
+            }, 800);
+        }
+
+        function getTeamSkills() {
+            let covered = new Set();
+            currentTeam.forEach(member => member.skills.forEach(s => covered.add(s)));
+            return covered;
+        }
+
+        function calculateMatch(candidate) {
+            const teamSkills = getTeamSkills();
+            let score = 30;
+            let missingSkillsFilled = [];
+
+            projectRequirements.forEach(req => {
+                if (!teamSkills.has(req) && candidate.skills.includes(req)) {
+                    score += 20;
+                    missingSkillsFilled.push(req);
+                }
+            });
+
+            if (candidate.type === "Paid Expert") score += 10;
+            if (candidate.experienceLevel.includes("Senior") || candidate.experienceLevel.includes("Expert")) score += 10;
+
+            let primaryGap = null;
+            if (missingSkillsFilled.length > 0) {
+                primaryGap = candidate.role.replace(" Specialist", "").replace(" Developer", "").replace(" Engineer", "");
+            }
+
+            let matchedReqs = candidate.skills.filter(s => projectRequirements.includes(s));
+            let matchRatioStr = `${matchedReqs.length}/${projectRequirements.length || 1} required skills`;
+
+            let reasons = [
+                `Skill match: ${matchRatioStr}`,
+                `Available during project duration`,
+                `Interested in ${projectDomainText}`,
+                `${candidate.experienceLevel} experience level`,
+                `Complements existing team structure`
+            ];
+
+            return { 
+                total: Math.min(98, Math.max(75, score)), 
+                missingSkillsFilled,
+                primaryGap,
+                reasons
+            };
+        }
+
+        function filterCandidates() {
+            const typeVal = document.getElementById('typeFilter').value;
+            const roleVal = document.getElementById('roleFilter').value;
+            const expVal = document.getElementById('expFilter').value;
+
+            const teamSkills = getTeamSkills();
+            
+            const gapList = document.getElementById('gapList');
+            gapList.innerHTML = '';
+            let coveredCount = 0;
+
+            projectRequirements.forEach(req => {
+                const isCovered = teamSkills.has(req);
+                if (isCovered) coveredCount++;
+                gapList.innerHTML += `
+                    <div class="gap-item ${isCovered ? 'covered' : 'missing'}">
+                        <span>${req}</span>
+                        <span>${isCovered ? '<i class="fa-solid fa-check"></i> Covered' : '<i class="fa-solid fa-triangle-exclamation"></i> Gap'}</span>
+                    </div>
+                `;
+            });
+
+            const skillCoverage = projectRequirements.length > 0 ? Math.round((coveredCount / projectRequirements.length) * 100) : 100;
+            const availability = Math.min(98, 90 + Math.min(currentTeam.length * 2, 8));
+            const projectInterest = Math.min(96, 92 + (projectRequirements.length > 0 ? 2 : 0));
+            const experienceBalance = Math.min(94, 75 + currentTeam.length * 5);
+            const teamDiversity = Math.min(95, 70 + (new Set(currentTeam.map(m => m.role)).size) * 8);
+
+            const overallScore = Math.round((skillCoverage * 0.45) + (availability * 0.15) + (projectInterest * 0.15) + (experienceBalance * 0.12) + (teamDiversity * 0.13));
+
+            const scoreDisplay = document.getElementById('teamScoreDisplay');
+            scoreDisplay.innerText = `${overallScore}%`;
+            scoreDisplay.style.borderColor = overallScore > 75 ? 'var(--success)' : (overallScore > 45 ? 'var(--warning)' : 'var(--danger)');
+
+            document.getElementById('metricSkill').innerText = `${skillCoverage}%`;
+            document.getElementById('barSkill').style.width = `${skillCoverage}%`;
+
+            document.getElementById('metricAvail').innerText = `${availability}%`;
+            document.getElementById('barAvail').style.width = `${availability}%`;
+
+            document.getElementById('metricInterest').innerText = `${projectInterest}%`;
+            document.getElementById('barInterest').style.width = `${projectInterest}%`;
+
+            document.getElementById('metricExp').innerText = `${experienceBalance}%`;
+            document.getElementById('barExp').style.width = `${experienceBalance}%`;
+
+            document.getElementById('metricDiv').innerText = `${teamDiversity}%`;
+            document.getElementById('barDiv').style.width = `${teamDiversity}%`;
+
+            // Update Capacity Label in Sidebar
+            document.getElementById('teamCapacityLabel').innerText = `SELECTED TEAM MEMBERS (${currentTeam.length}/${maxTeamSize})`;
+
+            document.getElementById('currentTeamList').innerHTML = currentTeam.map(m => `
+                <div class="team-chip">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <img src="${m.image}"> 
+                        <div>
+                            <strong>${m.name}</strong><br>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">${m.role}</span>
+                        </div>
+                    </div>
+                    ${m.id !== 'u1' ? `<button class="remove-btn" onclick="removeFromTeam('${m.id}')">&times;</button>` : ''}
+                </div>
+            `).join('');
+
+            let filtered = candidatePool.filter(c => !currentTeam.find(m => m.id === c.id));
+
+            if (typeVal !== 'ALL') filtered = filtered.filter(c => c.type === typeVal);
+            if (roleVal !== 'ALL') filtered = filtered.filter(c => c.role === roleVal);
+            if (expVal !== 'ALL') filtered = filtered.filter(c => c.experienceLevel === expVal);
+
+            const grid = document.getElementById('candidatesGrid');
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 3rem; background: var(--glass-bg); border-radius: 20px; color: var(--text-muted);">No candidates match your active filter combinations.</div>`;
+                return;
+            }
+
+            const isTeamFull = currentTeam.length >= maxTeamSize;
+
+            filtered.map(c => ({ ...c, matchData: calculateMatch(c) }))
+                     .sort((a, b) => b.matchData.total - a.matchData.total)
+                     .forEach(c => {
+                         const skillsHtml = c.skills.map(s => {
+                             const isGapMatch = c.matchData.missingSkillsFilled.includes(s);
+                             return `<span class="skill-pill ${isGapMatch ? 'match' : ''}">${s}</span>`;
+                         }).join('');
+
+                         const isPaid = c.type === "Paid Expert";
+                         const actionButton = isTeamFull 
+                            ? `<button class="btn-action" disabled><i class="fa-solid fa-lock"></i> Team Full</button>`
+                            : `<button class="btn-action" onclick="addToTeam('${c.id}')"><i class="fa-solid fa-user-plus"></i> Select</button>`;
+
+                         grid.innerHTML += `
+                             <div class="card ${isPaid ? 'paid-member' : ''}">
+                                 ${isPaid ? `<div class="paid-badge"><i class="fa-solid fa-crown"></i> ${c.rate}</div>` : ''}
+                                 <div class="match-badge">${c.matchData.total}% Compatibility</div>
+                                 <div class="card-header">
+                                     <img src="${c.image}" class="avatar">
+                                     <div class="user-info">
+                                         <h4>${c.name}</h4>
+                                         <p>${c.role} • ${c.experienceLevel}</p>
+                                     </div>
+                                 </div>
+
+                                 ${c.matchData.primaryGap ? `<div class="gap-badge">🟢 Fills: ${c.matchData.primaryGap} Gap</div>` : ''}
+
+                                 <p class="card-quote">"${c.quote}"</p>
+
+                                 <div class="skills-needed">
+                                     ${skillsHtml}
+                                 </div>
+
+                                 <div class="why-recommended">
+                                     <div class="why-title"><i class="fa-solid fa-sparkles"></i> Why recommended?</div>
+                                     <ul class="why-list">
+                                         ${c.matchData.reasons.map(r => `<li><i class="fa-solid fa-check check-icon"></i> ${r}</li>`).join('')}
+                                     </ul>
+                                 </div>
+
+                                 <div class="card-footer">
+                                     <a href="${c.githubUrl}" target="_blank" class="btn-social" title="Verify GitHub Profile">
+                                         <i class="fa-brands fa-github"></i> GitHub
+                                     </a>
+                                     <a href="${c.linkedInUrl}" target="_blank" class="btn-social" title="Verify LinkedIn Profile">
+                                         <i class="fa-brands fa-linkedin"></i>
+                                     </a>
+                                     ${actionButton}
+                                 </div>
+                             </div>
+                         `;
+                     });
+        }
+
+        function addToTeam(id) {
+            if (currentTeam.length >= maxTeamSize) {
+                alert(`Team limit reached! You selected a ${maxTeamSize}-member target on Page 1. Remove a member first if you want to swap.`);
+                return;
+            }
+            const member = candidatePool.find(c => c.id === id);
+            currentTeam.push(member);
+            filterCandidates();
+        }
+
+        function removeFromTeam(id) {
+            currentTeam = currentTeam.filter(m => m.id !== id);
+            filterCandidates();
+        }
+
+        function goToStep3() {
+            document.getElementById('step-2').style.display = 'none';
+            document.getElementById('step-3').style.display = 'flex';
+            renderStep3();
+        }
+
+        function backToStep2() {
+            document.getElementById('step-3').style.display = 'none';
+            document.getElementById('step-2').style.display = 'grid';
+        }
+
+        function renderStep3() {
+            const designer = currentTeam.find(m => m.role.includes("UI") || m.role.includes("Design")) || currentTeam[0];
+            const backend = currentTeam.find(m => m.role.includes("Backend") || m.role.includes("Blockchain") || m.role.includes("Frontend")) || currentTeam[0];
+            const aiOrDevops = currentTeam.find(m => m.role.includes("AI") || m.role.includes("DevOps") || m.role.includes("Security")) || currentTeam[currentTeam.length - 1];
+
+            const timeline = document.getElementById('roadmapTimeline');
+            timeline.innerHTML = `
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h5>Phase 1: Architecture & Figma Wireframes</h5>
+                        <p>Establish project repository structure, define core API schema, and produce interactive mockups.</p>
+                        <span class="timeline-assignee"><i class="fa-solid fa-user"></i> ${designer.name} (${designer.role})</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h5>Phase 2: Core Engineering & Algorithmic Pipeline</h5>
+                        <p>Construct database schema, microservices endpoints, smart contracts, or AI inference code.</p>
+                        <span class="timeline-assignee"><i class="fa-solid fa-user"></i> ${backend.name} (${backend.role})</span>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h5>Phase 3: Integration, Security & Cloud Deployment</h5>
+                        <p>Connect frontend interfaces, run automated unit tests, stress test endpoints, and deploy to AWS/GCP.</p>
+                        <span class="timeline-assignee"><i class="fa-solid fa-user"></i> ${aiOrDevops.name} (${aiOrDevops.role})</span>
+                    </div>
+                </div>
+            `;
+
+            const freeMembers = currentTeam.filter(m => m.type !== "Paid Expert");
+            const hostEquity = 40;
+            const poolRemaining = 100 - hostEquity;
+            const perFreeEquity = freeMembers.length > 1 ? (poolRemaining / (freeMembers.length - 1)).toFixed(1) : 0;
+
+            const equityBody = document.getElementById('equityTableBody');
+            equityBody.innerHTML = currentTeam.map(m => {
+                let text = "";
+                if (m.id === 'u1') text = `<strong style="color:var(--secondary);">${hostEquity}% Equity (Founder)</strong>`;
+                else if (m.type === "Paid Expert") text = `<strong style="color:var(--gold);">${m.rate} (Contractor)</strong>`;
+                else text = `<strong style="color:var(--success);">${perFreeEquity}% Equity</strong>`;
+
+                return `
+                    <tr>
+                        <td><div style="display:flex;align-items:center;gap:6px;"><img src="${m.image}" style="width:24px;height:24px;border-radius:50%;"> ${m.name}</div></td>
+                        <td>${m.role}</td>
+                        <td>${m.type === "Paid Expert" ? '<span style="color:var(--gold);">Paid</span>' : 'Free / Equity'}</td>
+                        <td>${text}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const stressList = document.getElementById('stressTestList');
+            let hasSecurity = currentTeam.some(m => m.role.includes("Security") || m.skills.includes("Cybersecurity"));
+            let hasDesign = currentTeam.some(m => m.role.includes("UI") || m.skills.includes("Figma"));
+
+            stressList.innerHTML = `
+                <div class="stress-alert ${hasDesign ? 'good' : 'danger'}">
+                    <i class="fa-solid ${hasDesign ? 'fa-circle-check' : 'fa-triangle-exclamation'}" style="color:${hasDesign ? 'var(--success)' : 'var(--danger)'}; font-size:1.2rem;"></i>
+                    <div>
+                        <strong style="font-size:0.9rem;">${hasDesign ? 'Strong UI/UX Interface Coverage' : 'Single Point of Failure: Design Gap'}</strong>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${hasDesign ? 'Dedicated UX designer ready to convert wireframes into code.' : 'No UI specialist selected. Consider adding a designer to prevent layout bottlenecks.'}</p>
+                    </div>
+                </div>
+                <div class="stress-alert ${hasSecurity ? 'good' : ''}">
+                    <i class="fa-solid ${hasSecurity ? 'fa-circle-check' : 'fa-triangle-exclamation'}" style="color:${hasSecurity ? 'var(--success)' : 'var(--warning)'}; font-size:1.2rem;"></i>
+                    <div>
+                        <strong style="font-size:0.9rem;">${hasSecurity ? 'Secured Codebase & Vulnerability Scanning' : 'Security Audit Advisory'}</strong>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${hasSecurity ? 'Penetration testing & API security covered.' : 'Standard hackathon MVP build. Run automated scanners prior to final pitch submission.'}</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('pitchTeamGrid').innerHTML = currentTeam.map(m => `
+                <div class="pitch-member">
+                    <img src="${m.image}">
+                    <span>${m.name.split(' ')[0]}</span>
+                    <small style="font-size:0.7rem; color:var(--text-muted); display:block;">${m.role.split(' ')[0]}</small>
+                </div>
+            `).join('');
+
+            const memberNames = currentTeam.map(m => m.name.split(' ')[0]).join(' & ');
+            document.getElementById('icebreakerContent').innerHTML = `
+                <i class="fa-solid fa-comments" style="color:var(--secondary); margin-right:6px;"></i>
+                <strong>Team Alignment Tip for ${memberNames}:</strong><br>
+                Based on your team's quotes, share your favorite past hackathon project or tech stack win during your first 5-minute Discord check-in!
+            `;
+        }
+
+        function exportTeamSlide() {
+            const summary = `SYNAPSE MATCHED TEAM:\n` + currentTeam.map(m => `- ${m.name} (${m.role})`).join('\n');
+            navigator.clipboard.writeText(summary);
+            alert("Team pitch summary copied to clipboard!");
+        }
+    </script>
+</body>
+</html>
